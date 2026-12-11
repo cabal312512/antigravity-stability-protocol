@@ -38,6 +38,22 @@ flowchart TD
 
 ---
 
+## Network vs. Client: Is an Unstable VPN the Root Cause?
+
+**It is a two-factor resonance—your VPN/proxy is typically the biggest trigger/amplifier, while Antigravity's request pattern creates the fragile window:**
+
+- **What your proxy / TUN causes (the amplifier):** Routing multi-MB `POST` uploads and silent SSE streams through a local Fake-IP TUN (`198.18.0.0/15`), relay nodes, or congested exits magnifies packet loss, MTU fragmentation, and aggressive NAT idle cleanup (30–60s without traffic dropped silently with no TCP RST/FIN → client waits the full `10m0s` timeout).
+- **What happens even without a VPN (the structural window):** Public `google.dev` reports show direct-connection users also hit `unexpected EOF` on max-effort reasoning (`XHigh`) or huge single-turn writes, and stateless `POST` re-uploading of embedded images/PDFs makes every turn progressively heavier regardless of link quality.
+
+### Recommended Network-Side Fixes (Pair With This Protocol)
+1. **Pin `*.googleapis.com` to one stable manual node — disable auto-failover / auto-speedtest switching:** Switching proxy nodes mid-turn instantly severs open SSE streams into silent half-open hangs.
+2. **Bypass TUN for local loopback (`127.0.0.1`, `localhost`):** Prevents virtual routing interference with Antigravity's local Language Server IPC.
+3. **Optimize for TCP long-connection stability over peak speed:** A 500 Mbps node that reaps idle sockets every 45s will still hang Antigravity. If `wsasend` resets persist on TUN mode, compare against an explicit HTTP/SOCKS5 system proxy.
+
+Pairing a stable pinned node with this 37-line protocol (shrinking uploads from ~10 MB to ~10 KB and turns from minutes to 15–45s) eliminates both halves of the failure mode.
+
+---
+
 ## Quick Start
 
 ### Option A — Global Standing Rule (Recommended)
